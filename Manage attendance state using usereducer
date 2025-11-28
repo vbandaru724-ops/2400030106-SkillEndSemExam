@@ -1,0 +1,44 @@
+import React, { useReducer } from "react";
+
+const init = [
+  { id: 1, name: "Asha", present: false },
+  { id: 2, name: "Rahul", present: false }
+];
+
+function red(state, action) {
+  switch (action.type) {
+    case "ADD":
+      return [...state, { id: Date.now(), name: action.val, present: false }];
+    case "TOGGLE":
+      return state.map(s =>
+        s.id === action.id ? { ...s, present: !s.present } : s
+      );
+    default:
+      return state;
+  }
+}
+
+export default function App() {
+  const [state, dispatch] = useReducer(red, init);
+  const [txt, setTxt] = React.useState("");
+
+  return (
+    <div>
+      <h2>Attendance Manager</h2>
+
+      <input value={txt} onChange={e => setTxt(e.target.value)} />
+      <button onClick={() => dispatch({ type: "ADD", val: txt })}>Add</button>
+
+      <ul>
+        {state.map(s => (
+          <li key={s.id}>
+            {s.name} - {s.present ? "Present" : "Absent"}
+            <button onClick={() => dispatch({ type: "TOGGLE", id: s.id })}>
+              Mark
+            </button>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
